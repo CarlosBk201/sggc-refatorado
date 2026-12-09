@@ -1,34 +1,50 @@
-
 package com.sggc;
 
 import com.sggc.model.despesa;
 import com.sggc.model.pagamento;
 import com.sggc.repository.despesaDAO;
 import com.sggc.repository.pagamentoDAO;
+
 import java.math.BigDecimal;
 
 public class testeBigDecimal {
 
     public static void main(String[] args) {
+        executarTestes();
+    }
+
+    // Executa os testes de persistência BigDecimal
+    public static void executarTestes() {
 
         try {
+
             testarDespesa();
             testarPagamento();
 
-            System.out.println("\nTodos os testes BigDecimal foram concluídos!");
+            System.out.println("\n==================================");
+            System.out.println("TESTES BIGDECIMAL CONCLUÍDOS");
+            System.out.println("Todas as verificações foram aprovadas.");
+            System.out.println("==================================");
 
-        } catch (RuntimeException e) {
-            System.out.println("\nErro durante os testes:");
+        } catch (RuntimeException | AssertionError e) {
+
+            System.out.println("\nERRO DURANTE OS TESTES BIGDECIMAL:");
             e.printStackTrace();
+
+            throw new RuntimeException(
+                    "Os testes BigDecimal falharam.", e
+            );
         }
     }
 
+    // Testa a persistência de despesas
     private static void testarDespesa() {
 
         despesaDAO dao = new despesaDAO();
         int id = 0;
 
         try {
+
             System.out.println("\n========== TESTE DESPESA ==========");
 
             // INSERÇÃO
@@ -63,6 +79,11 @@ public class testeBigDecimal {
             despesa atualizada = dao.buscarPorId(id);
 
             verificar(
+                    atualizada != null,
+                    "Despesa atualizada consultada"
+            );
+
+            verificar(
                     atualizada.getValor().compareTo(new BigDecimal("234.56")) == 0,
                     "Valor atualizado: 234.56"
             );
@@ -70,6 +91,7 @@ public class testeBigDecimal {
             System.out.println("Teste de despesa concluído!");
 
         } finally {
+
             // LIMPEZA DO REGISTRO TEMPORÁRIO
             if (id > 0) {
                 dao.excluir(id);
@@ -78,12 +100,14 @@ public class testeBigDecimal {
         }
     }
 
+    // Testa a persistência de pagamentos
     private static void testarPagamento() {
 
         pagamentoDAO dao = new pagamentoDAO();
         int id = 0;
 
         try {
+
             System.out.println("\n========== TESTE PAGAMENTO ==========");
 
             // INSERÇÃO
@@ -117,6 +141,11 @@ public class testeBigDecimal {
             pagamento atualizado = dao.buscarPorId(id);
 
             verificar(
+                    atualizado != null,
+                    "Pagamento atualizado consultado"
+            );
+
+            verificar(
                     atualizado.getValor().compareTo(new BigDecimal("275.90")) == 0,
                     "Valor atualizado: 275.90"
             );
@@ -129,6 +158,7 @@ public class testeBigDecimal {
             System.out.println("Teste de pagamento concluído!");
 
         } finally {
+
             // LIMPEZA DO REGISTRO TEMPORÁRIO
             if (id > 0) {
                 dao.excluir(id);
@@ -137,10 +167,11 @@ public class testeBigDecimal {
         }
     }
 
+    // Verifica o resultado de cada teste
     private static void verificar(boolean resultado, String descricao) {
 
         if (!resultado) {
-            throw new RuntimeException("FALHOU: " + descricao);
+            throw new AssertionError("FALHOU: " + descricao);
         }
 
         System.out.println("APROVADO: " + descricao);

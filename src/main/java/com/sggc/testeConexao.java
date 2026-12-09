@@ -1,4 +1,3 @@
-
 package com.sggc;
 
 import com.sggc.model.casa;
@@ -17,11 +16,18 @@ import java.time.LocalDate;
 public class testeConexao {
 
     public static void main(String[] args) {
+        executarTestes();
+    }
+
+    // Executa os oito testes de validação
+    public static void executarTestes() {
 
         casaService casaService = new casaService();
         usuarioService usuarioService = new usuarioService();
         despesaService despesaService = new despesaService();
         pagamentoService pagamentoService = new pagamentoService();
+
+        int totalTestes = 0;
 
         try {
 
@@ -33,12 +39,14 @@ public class testeConexao {
 
             testar("Casa com número inválido",
                     () -> casaService.salvar(casa));
+            totalTestes++;
 
             casa.setNumero(101);
             casa.setBloco("");
 
             testar("Casa com bloco vazio",
                     () -> casaService.salvar(casa));
+            totalTestes++;
 
             // USUÁRIO
             usuario usuario = new usuario();
@@ -48,12 +56,14 @@ public class testeConexao {
 
             testar("Usuário com nome vazio",
                     () -> usuarioService.salvar(usuario));
+            totalTestes++;
 
             usuario.setNome("Teste");
             usuario.setEmail("");
 
             testar("Usuário com email vazio",
                     () -> usuarioService.salvar(usuario));
+            totalTestes++;
 
             // DESPESA
             despesa despesa = new despesa();
@@ -63,12 +73,14 @@ public class testeConexao {
 
             testar("Despesa com categoria vazia",
                     () -> despesaService.salvar(despesa));
+            totalTestes++;
 
             despesa.setCategoria("Teste");
             despesa.setValor(new BigDecimal("-10.00"));
 
             testar("Despesa com valor negativo",
                     () -> despesaService.salvar(despesa));
+            totalTestes++;
 
             // PAGAMENTO
             pagamento pagamento = new pagamento();
@@ -78,22 +90,32 @@ public class testeConexao {
 
             testar("Pagamento com valor zero",
                     () -> pagamentoService.salvar(pagamento));
+            totalTestes++;
 
             pagamento.setValor(new BigDecimal("100.00"));
             pagamento.setStatus("");
 
             testar("Pagamento com status vazio",
                     () -> pagamentoService.salvar(pagamento));
+            totalTestes++;
 
-            System.out.println("\nTodos os testes de validação foram concluídos!");
+            System.out.println("\n==================================");
+            System.out.println("TESTES DE VALIDAÇÃO CONCLUÍDOS");
+            System.out.println("Total aprovado: " + totalTestes);
+            System.out.println("==================================");
 
-        } catch (RuntimeException e) {
+        } catch (RuntimeException | AssertionError e) {
 
-            System.out.println("\nErro durante os testes:");
+            System.out.println("\nERRO DURANTE OS TESTES DE VALIDAÇÃO:");
             e.printStackTrace();
+
+            throw new RuntimeException(
+                    "Os testes de validação falharam.", e
+            );
         }
     }
 
+    // Verifica se a validação rejeita os dados inválidos
     private static void testar(String descricao, Runnable teste) {
 
         try {
